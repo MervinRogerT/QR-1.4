@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phone QA · QR 1.0 → 1.4</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;
+font-family:Inter,system-ui,sans-serif;background:radial-gradient(circle at 50% 5%,#193c59,#06101b 58%);color:#f4fbff}
+.card{width:min(430px,100%);padding:24px;border:1px solid #2b4962;border-radius:28px;
+background:rgba(12,27,42,.92);box-shadow:0 30px 90px #0008}
+.brand{font-weight:800;font-size:19px;margin-bottom:20px}
+.muted{color:#91a9bd;font-size:13px;line-height:1.6}
+.state{margin:18px 0;padding:14px;border-radius:15px;background:#102438;border:1px solid #203d55}
+.online{color:#61e2a7}.offline{color:#ff9e9e}
+button{width:100%;padding:14px;margin-top:9px;border:0;border-radius:14px;
+font-weight:800;background:#25b99b;color:#05221c}
+button.secondary{background:#1a3145;color:#e8f4ff}
+.log{margin-top:15px;color:#91a9bd;font-size:12px;line-height:1.5}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+<div class="brand">WPT Mobile QA · 1.0 → 1.4</div>
+
+<section id="confirm">
+<p class="muted">You reached this page by scanning the Web QR. This simulates the authenticated phone side of the linking flow.</p>
+<div class="state">Account <b>Mervin Roger</b></div>
+<button id="link">Confirm & Link Web</button>
+</section>
+
+<section id="controls" class="hidden">
+<p class="muted">Use these controls to verify Task 1.4 with the real mobile browser.</p>
+<div class="state">Phone state: <b id="state" class="online">ONLINE</b></div>
+<button id="offline" class="secondary">1.4 · Simulate Phone Offline</button>
+<button id="missed" class="secondary">1.4 · Create Missed Message</button>
+<button id="online">1.4 · Bring Phone Online + Catch Up</button>
+<div id="log" class="log"></div>
+</section>
+</main>
+
+<script>
+const token=location.pathname.split("/").pop();
+const $=id=>document.getElementById(id);
+
+function setState(online){
+  $("state").textContent=online?"ONLINE":"OFFLINE";
+  $("state").className=online?"online":"offline";
+}
+
+async function post(path, body){
+  const r=await fetch(path,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:body?JSON.stringify(body):undefined
+  });
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error||"Request failed");
+  return d;
+}
+
+$("link").onclick=async()=>{
+  $("link").disabled=true;
+  try{
+    const r=await post("/api/link/"+encodeURIComponent(token)+"/confirm",{authenticated:true});
+    if(r.ok){
+      setTimeout(waitForDevice,700);
+    }
+  }catch(e){
+    $("link").disabled=false;
+    alert(e.message);
+  }
+};
+
+async function waitForDevice(){
+  try{
+    const r=await fetch("/api/link/"+encodeURIComponent(token)+"/device",{cache:"no-store"});
+    if(!r.ok){setTimeout(waitForDevice,500);return;}
+    const d=await r.json();
+    window.deviceToken=d.deviceToken;
+    $("confirm").classList.add("hidden");
+    $("controls").classList.remove("hidden");
+    $("log").textContent="Web is linked. Now test offline → missed message → online.";
+  }catch(e){setTimeout(waitForDevice,500);}
+}
+
+$("offline").onclick=async()=>{
+  try{
+    await post("/api/mock/phone/"+encodeURIComponent(window.deviceToken)+"/offline");
+    setState(false);
+    $("log").textContent="Phone is offline. The next mock update will be queued.";
+  }catch(e){$("log").textContent=e.message;}
+};
+
+$("missed").onclick=async()=>{
+  try{
+    const d=await post("/api/mock/phone/"+encodeURIComponent(window.deviceToken)+"/missed-message",
+      {text:"Message received while the phone was offline."});
+    $("log").textContent=d.queued
+      ?"Missed message queued. Web should not show it yet."
+      :"Message delivered immediately.";
+  }catch(e){$("log").textContent=e.message;}
+};
+
+$("online").onclick=async()=>{
+  try{
+    const d=await post("/api/mock/phone/"+encodeURIComponent(window.deviceToken)+"/online");
+    setState(true);
+    $("log").textContent="Phone reconnected. "+d.caughtUp+" queued update(s) delivered. Web has no syncing UI.";
+  }catch(e){$("log").textContent=e.message;}
+};
+
+</script>
+</body>
+</html>

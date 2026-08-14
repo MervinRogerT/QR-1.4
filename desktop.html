@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sealine · Secure Link</title>
+<style>
+:root{
+  --bg:#070a10;
+  --glass:rgba(255,255,255,.065);
+  --glass-strong:rgba(255,255,255,.105);
+  --stroke:rgba(255,255,255,.13);
+  --text:#f7f9ff;
+  --muted:#a1a9ba;
+  --cyan:#7de9ff;
+  --violet:#9a83ff;
+  --danger:#ff789d;
+}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0}
+body{
+  overflow:hidden;
+  display:grid;
+  place-items:center;
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:
+    radial-gradient(800px 500px at 18% 8%,rgba(81,136,255,.14),transparent 65%),
+    radial-gradient(700px 500px at 86% 88%,rgba(95,229,255,.10),transparent 65%),
+    #070a10;
+}
+body:before,
+body:after{
+  content:"";
+  position:fixed;
+  border-radius:50%;
+  pointer-events:none;
+  filter:blur(90px);
+}
+body:before{
+  width:280px;height:280px;
+  top:-120px;right:8%;
+  background:rgba(125,233,255,.12);
+}
+body:after{
+  width:340px;height:340px;
+  bottom:-180px;left:8%;
+  background:rgba(154,131,255,.12);
+}
+
+.app{
+  position:relative;
+  width:min(920px,calc(100vw - 36px));
+  min-height:610px;
+  padding:26px;
+  display:grid;
+  grid-template-columns:1fr 1.05fr;
+  gap:22px;
+  border:1px solid var(--stroke);
+  border-radius:36px;
+  background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.025));
+  box-shadow:
+    0 40px 100px rgba(0,0,0,.55),
+    inset 0 1px rgba(255,255,255,.12),
+    inset 0 -1px rgba(255,255,255,.025);
+  backdrop-filter:blur(36px) saturate(145%);
+  -webkit-backdrop-filter:blur(36px) saturate(145%);
+}
+.copy{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:16px 14px 14px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:14px;
+  font-weight:750;
+  letter-spacing:.02em;
+}
+.brand-mark{
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  border:1px solid rgba(125,233,255,.38);
+  background:linear-gradient(145deg,rgba(125,233,255,.17),rgba(154,131,255,.10));
+  box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 28px rgba(125,233,255,.12);
+}
+.brand-mark:before{
+  content:"";
+  width:8px;height:8px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 16px var(--cyan);
+}
+.eyebrow{
+  margin:0 0 13px;
+  color:var(--cyan);
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+h1{
+  max-width:390px;
+  margin:0;
+  font-size:clamp(34px,5vw,58px);
+  line-height:.98;
+  letter-spacing:-.055em;
+}
+.intro{
+  max-width:390px;
+  margin:20px 0 0;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+}
+.hint{
+  width:max-content;
+  max-width:100%;
+  margin-top:24px;
+  padding:11px 14px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:15px;
+  background:rgba(255,255,255,.035);
+  color:#c7ccda;
+  font-size:11px;
+}
+.footer{
+  color:#737c8f;
+  font-size:10px;
+  letter-spacing:.02em;
+}
+
+.qr-panel{
+  position:relative;
+  min-height:558px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:30px;
+  background:
+    radial-gradient(circle at 50% 40%,rgba(125,233,255,.10),transparent 45%),
+    rgba(0,0,0,.15);
+  box-shadow:inset 0 1px rgba(255,255,255,.08);
+}
+.qr-panel:before{
+  content:"";
+  position:absolute;
+  width:320px;height:320px;
+  border-radius:50%;
+  border:1px solid rgba(125,233,255,.08);
+  box-shadow:0 0 100px rgba(125,233,255,.07);
+}
+.qr-stack{
+  position:relative;
+  width:min(390px,78%);
+  display:grid;
+  justify-items:center;
+  gap:18px;
+}
+.qr-shell{
+  position:relative;
+  width:100%;
+  aspect-ratio:1;
+  padding:18px;
+  display:grid;
+  place-items:center;
+  border-radius:28px;
+  background:
+    linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.045));
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:
+    0 28px 70px rgba(0,0,0,.40),
+    inset 0 1px rgba(255,255,255,.18),
+    inset 0 -1px rgba(255,255,255,.03);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.qr-surface{
+  position:relative;
+  width:100%;height:100%;
+  padding:14px;
+  display:grid;
+  place-items:center;
+  border-radius:20px;
+  background:#fff;
+  box-shadow:0 0 0 1px rgba(255,255,255,.5),0 14px 38px rgba(0,0,0,.25);
+}
+#qr{
+  width:100%;height:100%;
+  display:block;
+  image-rendering:pixelated;
+  transition:opacity .3s ease,transform .35s ease,filter .35s ease;
+}
+.qr-shell.regenerating #qr{
+  opacity:.035;
+  transform:scale(.96);
+  filter:blur(2px);
+}
+.expiry-overlay{
+  position:absolute;
+  inset:14px;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  text-align:center;
+  border-radius:20px;
+  background:rgba(11,15,23,.82);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .25s ease,visibility .25s ease;
+}
+.qr-shell.regenerating .expiry-overlay{
+  opacity:1;
+  visibility:visible;
+}
+.overlay-inner{
+  display:grid;
+  justify-items:center;
+  gap:11px;
+}
+.loader{
+  width:42px;height:42px;
+  border-radius:50%;
+  border:2px solid rgba(255,255,255,.12);
+  border-top-color:var(--cyan);
+  border-right-color:var(--violet);
+  animation:spin .8s linear infinite;
+  box-shadow:0 0 26px rgba(125,233,255,.16);
+}
+.overlay-title{
+  font-size:16px;
+  font-weight:750;
+  letter-spacing:-.02em;
+}
+.overlay-sub{
+  color:#929aaa;
+  font-size:11px;
+}
+.status-row{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:12px 14px;
+  border:1px solid rgba(255,255,255,.10);
+  border-radius:16px;
+  background:rgba(255,255,255,.045);
+}
+.status{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#c5ccda;
+  font-size:11px;
+}
+.status-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);
+}
+.timer{
+  font-variant-numeric:tabular-nums;
+  color:#c6ccda;
+  font-size:12px;
+}
+.timer strong{
+  color:var(--cyan);
+  font-size:14px;
+}
+.timer.danger strong{color:var(--danger)}
+
+.qr-shell.new-qr #qr{
+  animation:qrReveal .55s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes qrReveal{
+  0%{opacity:0;transform:scale(.94)}
+  100%{opacity:1;transform:scale(1)}
+}
+@media(max-width:760px){
+  body{overflow:auto;padding:18px 0}
+  .app{
+    min-height:0;
+    grid-template-columns:1fr;
+    width:min(560px,calc(100vw - 28px));
+  }
+  .copy{padding:8px 8px 2px;gap:24px}
+  .footer{display:none}
+  .qr-panel{min-height:0;padding:28px 18px}
+  .qr-stack{width:min(380px,88%)}
+}
+.hidden{display:none !important}
+.linked-stack{
+  position:relative;
+  width:min(390px,78%);
+  height:100%;
+  max-height:558px;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:14px;
+}
+.linked-banner{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 13px;
+  border:1px solid rgba(125,233,255,.28);
+  border-radius:14px;
+  background:rgba(125,233,255,.07);
+  color:#c9f3ff;
+  font-size:11px;
+  line-height:1.4;
+}
+.chat-log{
+  overflow-y:auto;
+  display:flex;flex-direction:column;gap:8px;
+  padding:6px 2px;
+}
+.chat-msg{
+  max-width:82%;
+  padding:9px 12px;
+  border-radius:14px;
+  font-size:12.5px;
+  line-height:1.45;
+}
+.chat-msg.web{
+  align-self:flex-end;
+  background:linear-gradient(135deg,#4e85ff,#714fff);
+  color:#fff;
+  border-bottom-right-radius:4px;
+}
+.chat-msg.contact{
+  align-self:flex-start;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);
+  color:#e7ebf5;
+  border-bottom-left-radius:4px;
+}
+.chat-composer{
+  display:flex;gap:8px;
+}
+.chat-composer input{
+  flex:1;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:14px;
+  background:rgba(255,255,255,.05);
+  color:var(--text);
+  padding:11px 13px;
+  font-size:13px;
+  outline:none;
+}
+.chat-composer button{
+  border:0;border-radius:14px;padding:0 18px;
+  background:linear-gradient(100deg,#4e85ff,#714fff);
+  color:#fff;font-weight:700;font-size:12.5px;cursor:pointer;
+}
+@media(max-height:720px) and (min-width:761px){
+  .app{min-height:540px}
+  .qr-panel{min-height:488px}
+  .qr-stack{width:min(330px,70%)}
+}
+</style>
+</head>
+<body>
+<main class="app" aria-label="Sealine secure device linking">
+  <section class="copy">
+    <div>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Sealine</span>
+      </div>
+
+      <div style="margin-top:clamp(70px,12vh,135px)">
+        <p class="eyebrow">Secure device link</p>
+        <h1>Scan to connect your device.</h1>
+        <p class="intro">
+          Open Sealine on your phone, choose <b>Settings → Linked Devices</b>,
+          then scan the live QR. This QR is single-use and refreshes automatically.
+        </p>
+        <div class="hint">No passwords or access tokens are stored in the QR.</div>
+      </div>
+    </div>
+
+    <div class="footer">Encrypted session · One-time link · 60 second lifetime</div>
+  </section>
+
+  <section class="qr-panel">
+    <div class="qr-stack">
+      <div class="qr-shell" id="frame">
+        <div class="qr-surface">
+          <img id="qr" alt="Sealine secure device linking QR code">
+          <div class="expiry-overlay" aria-live="polite">
+            <div class="overlay-inner">
+              <div class="loader" aria-hidden="true"></div>
+              <div class="overlay-title">Regenerating QR</div>
+              <div class="overlay-sub">The previous QR has expired. A fresh secure link is being created.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="message">QR is ready to scan</span>
+        </div>
+        <div class="timer" id="timer" aria-live="polite">
+          <strong id="seconds">60</strong>s
+        </div>
+      </div>
+    </div>
+
+    <!-- QR-1.3: shown once ACCOUNT_LINKED arrives. From here, Web talks to
+         the backend using only its own deviceToken — never through the phone. -->
+    <div class="linked-stack hidden" id="linkedStack">
+      <div class="linked-banner">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Linked · connected directly to Sealine — works even if your phone is offline</span>
+      </div>
+      <div class="chat-log" id="chatLog"></div>
+      <form class="chat-composer" id="chatForm">
+        <input id="chatInput" type="text" placeholder="Message" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+let remaining=60;
+let timer=null;
+let generating=false;
+let socket=null;
+let expiryTimeout=null;
+
+const $=id=>document.getElementById(id);
+
+function setMessage(text){
+  $("message").textContent=text;
+}
+
+function showRegenerating(){
+  clearInterval(timer);
+  $("timer").classList.remove("danger");
+  $("seconds").textContent="00";
+  $("frame").classList.add("regenerating");
+  setMessage("QR expired · creating a fresh link");
+}
+
+async function generateQR(){
+  if(generating)return;
+  generating=true;
+
+  clearTimeout(expiryTimeout);
+  clearInterval(timer);
+
+  if(socket){
+    try{socket.close()}catch(e){}
+    socket=null;
+  }
+
+  remaining=60;
+  $("seconds").textContent="60";
+  $("timer").classList.remove("danger");
+  setMessage("Creating secure QR…");
+  $("frame").classList.remove("regenerating");
+
+  try{
+    const response=await fetch("/api/link/new?accountId=demo-account",{cache:"no-store"});
+    if(!response.ok) throw new Error("QR generation failed");
+
+    const data=await response.json();
+
+    $("qr").src=data.qrDataUrl;
+    $("frame").classList.remove("new-qr");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      $("frame").classList.add("new-qr");
+      setTimeout(()=>$("frame").classList.remove("new-qr"),650);
+    }));
+
+    setMessage("QR is ready to scan · phone: " + (data.mobileBaseUrl || "LAN"));
+    connectLinkChannel(data.sessionId);
+
+    timer=setInterval(()=>{
+      remaining=Math.max(remaining-1,0);
+      $("seconds").textContent=String(remaining).padStart(2,"0");
+
+      if(remaining<=10) $("timer").classList.add("danger");
+      else $("timer").classList.remove("danger");
+
+      if(remaining<=0){
+        clearInterval(timer);
+        showRegenerating();
+        expiryTimeout=setTimeout(generateQR,950);
+      }
+    },1000);
+
+  }catch(error){
+    setMessage("Could not create QR · retrying…");
+    expiryTimeout=setTimeout(generateQR,2000);
+  }finally{
+    generating=false;
+  }
+}
+
+function connectLinkChannel(sessionId){
+  const protocol=location.protocol==="https:"?"wss":"ws";
+  socket=new WebSocket(
+    protocol+"//"+location.host+"/?sessionId="+encodeURIComponent(sessionId)
+  );
+
+  socket.onmessage=(event)=>{
+    const message=JSON.parse(event.data);
+    if(message.type==="QR_TERMINATED" && message.reason==="replaced"){
+      showRegenerating();
+      setTimeout(generateQR,200);
+    }
+    if(message.type==="ACCOUNT_LINKED"){
+      // QR-1.3: the QR/link flow's job is done. Everything from here
+      // uses message.deviceToken talking straight to the backend.
+      enterLinkedMode(message.deviceToken);
+    }
+  };
+}
+
+// ---------------- QR-1.3: independent Web operation ----------------
+let deviceToken=null;
+let deviceSocket=null;
+
+function enterLinkedMode(token){
+  deviceToken=token;
+
+  clearInterval(timer);
+  clearTimeout(expiryTimeout);
+  if(socket){ try{socket.close()}catch(e){} socket=null; }
+
+  document.getElementById("frame").classList.add("hidden");
+  document.querySelector(".status-row").classList.add("hidden");
+  document.getElementById("linkedStack").classList.remove("hidden");
+
+  loadMessages();
+  connectDeviceChannel();
+}
+
+async function loadMessages(){
+  const res=await fetch("/api/device/"+encodeURIComponent(deviceToken)+"/messages");
+  const data=await res.json();
+  const log=document.getElementById("chatLog");
+  log.innerHTML="";
+  (data.messages||[]).forEach(renderMessage);
+  log.scrollTop=log.scrollHeight;
+}
+
+function renderMessage(msg){
+  const log=document.getElementById("chatLog");
+  const row=document.createElement("div");
+  row.className="chat-msg "+(msg.from==="web"?"web":"contact");
+  row.textContent=msg.text;
+  log.appendChild(row);
+  log.scrollTop=log.scrollHeight;
+}
+
+function connectDeviceChannel(){
+  // A separate, persistent connection — independent of the QR/link
+  // socket above, and independent of whether the phone is connected
+  // to anything at all.
+  const protocol=location.protocol==="https:"?"wss":"ws";
+  deviceSocket=new WebSocket(
+    protocol+"//"+location.host+"/?deviceToken="+encodeURIComponent(deviceToken)
+  );
+  deviceSocket.onmessage=(event)=>{
+    const message=JSON.parse(event.data);
+    if(message.type==="MESSAGE") renderMessage(message.message);
+  };
+}
+
+document.getElementById("chatForm").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  const input=document.getElementById("chatInput");
+  const text=input.value.trim();
+  if(!text || !deviceToken) return;
+  input.value="";
+
+  await fetch("/api/device/"+encodeURIComponent(deviceToken)+"/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({text})
+  });
+  // No optimistic local render on purpose — the message you see appear
+  // came back over the deviceToken channel from the backend, proving
+  // Web really does round-trip through the backend on its own.
+});
+
+generateQR();
+</script>
+</body>
+</html>
